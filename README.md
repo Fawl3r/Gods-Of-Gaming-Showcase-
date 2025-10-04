@@ -241,11 +241,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE.md) f
 - **Framer Motion** for smooth animations
 - **BSC Community** for blockchain infrastructure
 
-## 📞 Contact
 
-**Your Name** - [@yourtwitter](https://twitter.com/yourtwitter) - your.email@example.com
-
-**Project Link**: [https://github.com/yourusername/gods-of-gaming-showcase](https://github.com/yourusername/gods-of-gaming-showcase)
 
 ---
 
