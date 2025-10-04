@@ -51,29 +51,6 @@ export default function TokenPage({ nft, contractMetadata }: Props) {
   // Connect to NFT Collection smart contract
 
   const { contract: nftCollection } = useContract(NFT_COLLECTION_ADDRESS);
-  // The name of the event to get logs for
-  async function App() {
-    const { contract } = useContract(NFT_COLLECTION_ADDRESS, "marketplace");
-    const {
-      mutateAsync: cancelListing,
-      isLoading,
-      error,
-    } = useCancelListing(contract);
-
-    return (
-      <Web3Button
-        contractAddress={NFT_COLLECTION_ADDRESS}
-        action={() =>
-          cancelListing({
-            id: "{{listing_id}}",
-            type: ListingType.Direct,
-          })
-        }
-      >
-        Cancel Listing
-      </Web3Button>
-    );
-  }
 
   const { data: directListing, isLoading: loadingDirect } =
     useValidDirectListings(marketplace, {
@@ -146,7 +123,7 @@ export default function TokenPage({ nft, contractMetadata }: Props) {
     return txResult;
   }
 
-  function formatTimeRemaining(seconds) {
+  function formatTimeRemaining(seconds: number): string {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     const remainingSeconds = seconds % 60;
@@ -155,7 +132,7 @@ export default function TokenPage({ nft, contractMetadata }: Props) {
   }
 
   useEffect(() => {
-    let timerInterval;
+    let timerInterval: NodeJS.Timeout | undefined;
 
     if (auctionListing && auctionListing[0]) {
       const endTimeInSeconds = auctionListing[0].endTimeInSeconds;
@@ -167,12 +144,17 @@ export default function TokenPage({ nft, contractMetadata }: Props) {
 
         // Start a timer to update the time remaining every second
         timerInterval = setInterval(() => {
-          if (timeRemaining > 0) {
-            setTimeRemaining((prevTime) => prevTime - 1);
-          } else {
-            // Auction has ended, clear the interval
-            clearInterval(timerInterval);
-          }
+          setTimeRemaining((prevTime) => {
+            if (prevTime && prevTime > 0) {
+              return prevTime - 1;
+            } else {
+              // Auction has ended, clear the interval
+              if (timerInterval) {
+                clearInterval(timerInterval);
+              }
+              return 0;
+            }
+          });
         }, 1000);
       } else {
         // Auction has ended
@@ -180,7 +162,9 @@ export default function TokenPage({ nft, contractMetadata }: Props) {
       }
     }
     return () => {
-      clearInterval(timerInterval); // Cleanup the interval when component unmounts
+      if (timerInterval) {
+        clearInterval(timerInterval); // Cleanup the interval when component unmounts
+      }
     };
   }, [auctionListing]);
   const formattedTimeRemaining =

@@ -65,7 +65,7 @@ export default function NFTComponent({ nft }: Props) {
             <div>
               <p className={styles.nftPriceLabel}>Minimum Bid</p>
               <p className={styles.nftPriceValue}>
-                {`${auctionListing[0]?.minimumBidCurrencyValue}
+                {`${auctionListing[0]?.minimumBidCurrencyValue.displayValue}
           ${auctionListing[0]?.minimumBidCurrencyValue.symbol}`}
               </p>
             </div>
